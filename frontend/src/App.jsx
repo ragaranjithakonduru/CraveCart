@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const API = "http://localhost:5000/api";
+const API = "https://sample-ehih.onrender.com/api";
 
 const money = (n) => `₹${Number(n).toFixed(0)}`;
 
