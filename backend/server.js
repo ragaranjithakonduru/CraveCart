@@ -4,7 +4,12 @@ import menuRoutes from "./routes/menuRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 
 const app = express();
-app.use(cors({ origin: ["http://localhost:5173"], methods: ["GET","POST","PUT","PATCH","DELETE"] }));
+app.use(
+  cors({
+    origin: ["sample-blond-chi.vercel.app"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  }),
+);
 app.use(express.json());
 
 app.get("/", (req, res) => res.send("CraveCart API is running 🍔"));
@@ -17,4 +22,6 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`CraveCart API running at http://localhost:${PORT}`));
+app.listen(PORT, () =>
+  console.log(`CraveCart API running at http://localhost:${PORT}`),
+);
