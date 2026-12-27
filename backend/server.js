@@ -6,7 +6,7 @@ import orderRoutes from "./routes/orderRoutes.js";
 const app = express();
 app.use(
   cors({
-    origin: ["https://sample-c1km14ywg-team-9852.vercel.app/"],
+    origin: ["https://sample-blond-chi.vercel.app"],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   }),
 );
