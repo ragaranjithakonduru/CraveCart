@@ -14,16 +14,28 @@ import "./style.css";
 
 const API = "https://sample-ehih.onrender.com/api";
 
-const money = (n) => `₹${Number(n).toFixed(0)}`;
+const FRONTEND_URL = window.location.origin;
 
-const DEFAULT_IMAGE = "/images/food-placeholder.jpg";
+const DEFAULT_IMAGE = `${FRONTEND_URL}/images/food-placeholder.jpg`;
+
+const getImageUrl = (image) => {
+  if (!image) return DEFAULT_IMAGE;
+
+  if (image.startsWith("http://") || image.startsWith("https://")) {
+    return image;
+  }
+
+  return `${FRONTEND_URL}/${image.replace(/^\/+/, "")}`;
+};
+
+const money = (n) => `₹${Number(n).toFixed(0)}`;
 
 const blank = {
   name: "",
   category: "",
   price: "",
   description: "",
-  image: DEFAULT_IMAGE,
+  image: "/images/food-placeholder.jpg",
 };
 
 export default function App() {
@@ -38,7 +50,6 @@ export default function App() {
   const [form, setForm] = useState(blank);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
-
   const [checkout, setCheckout] = useState(false);
 
   const [customer, setCustomer] = useState({
@@ -50,7 +61,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // API REQUEST FUNCTION
+  // API REQUEST
   async function request(path, options = {}) {
     const response = await fetch(`${API}${path}`, {
       ...options,
@@ -105,16 +116,19 @@ export default function App() {
 
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // MESSAGE
+  // NOTIFICATION
   function notify(text) {
     setMessage(text);
     setTimeout(() => setMessage(""), 3500);
   }
 
-  // IMAGE FALLBACK
+  // IMAGE ERROR HANDLING
   function handleImageError(e) {
-    e.currentTarget.onerror = null;
-    e.currentTarget.src = DEFAULT_IMAGE;
+    if (e.currentTarget.src !== DEFAULT_IMAGE) {
+      e.currentTarget.src = DEFAULT_IMAGE;
+    } else {
+      e.currentTarget.style.display = "none";
+    }
   }
 
   // ADD TO CART
@@ -159,7 +173,7 @@ export default function App() {
       category: item.category,
       price: String(item.price),
       description: item.description,
-      image: item.image || DEFAULT_IMAGE,
+      image: item.image || blank.image,
     });
 
     setShowForm(true);
@@ -298,7 +312,6 @@ export default function App() {
           }}
         >
           <span className="brand-mark">C</span>
-
           <span>
             crave
             <span className="brand-accent">cart</span>
@@ -330,9 +343,9 @@ export default function App() {
       </header>
 
       <main>
-        {/* FOOD MENU */}
         {tab === "menu" ? (
           <>
+            {/* HERO */}
             <section className="hero">
               <div className="hero-copy">
                 <span className="eyebrow">FRESHLY MADE • JUST FOR YOU</span>
@@ -368,11 +381,11 @@ export default function App() {
               </div>
             </section>
 
+            {/* MENU */}
             <section id="food-menu" className="menu-section">
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">WHAT ARE YOU IN THE MOOD FOR?</span>
-
                   <h2>Explore our menu</h2>
                 </div>
 
@@ -381,11 +394,9 @@ export default function App() {
                 </button>
               </div>
 
-              {/* SEARCH AND CATEGORY FILTER */}
               <div className="toolbar">
                 <div className="search-box">
                   <Search size={18} />
-
                   <input
                     placeholder="Search your favourite food..."
                     value={search}
@@ -414,14 +425,12 @@ export default function App() {
                 <div className="food-grid">
                   {visible.map((item) => (
                     <article className="food-card" key={item.id}>
-                      {/* FOOD IMAGE */}
                       <div className="food-visual">
                         <img
-                          src={item.image || DEFAULT_IMAGE}
+                          src={getImageUrl(item.image)}
                           alt={item.name}
                           onError={handleImageError}
                         />
-
                         <small>{item.category}</small>
                       </div>
 
@@ -468,7 +477,6 @@ export default function App() {
           /* ORDER MANAGEMENT */
           <section className="orders-section">
             <span className="eyebrow">YOUR CRAVE CART ACTIVITY</span>
-
             <h2>Order management</h2>
 
             <p className="subtext">
@@ -492,11 +500,9 @@ export default function App() {
                     <div className="order-top">
                       <div>
                         <span className="order-id">
-                          ORDER #{order.id.slice(0, 8).toUpperCase()}
+                          ORDER #{String(order.id).slice(0, 8).toUpperCase()}
                         </span>
-
                         <h3>{order.customerName}</h3>
-
                         <p>{new Date(order.createdAt).toLocaleString()}</p>
                       </div>
 
@@ -511,7 +517,7 @@ export default function App() {
                       {order.items.map((item, index) => (
                         <span className="order-item-line" key={index}>
                           <img
-                            src={item.image || DEFAULT_IMAGE}
+                            src={getImageUrl(item.image)}
                             alt={item.name}
                             className="order-food-image"
                             onError={handleImageError}
@@ -565,14 +571,13 @@ export default function App() {
         </div>
 
         <p>Made for food lovers. © {new Date().getFullYear()} CraveCart</p>
-
         <span>Fresh bites. Happy vibes.</span>
       </footer>
 
       {/* NOTIFICATION */}
       {message && <div className="toast">{message}</div>}
 
-      {/* ADD AND EDIT FOOD FORM */}
+      {/* ADD AND EDIT FORM */}
       {showForm && (
         <div
           className="modal-backdrop"
@@ -584,7 +589,6 @@ export default function App() {
             <div className="modal-head">
               <div>
                 <span className="eyebrow">MENU MANAGEMENT</span>
-
                 <h2>{editing ? "Edit food item" : "Add a food item"}</h2>
               </div>
 
@@ -671,7 +675,7 @@ export default function App() {
         </div>
       )}
 
-      {/* SHOPPING CART AND CHECKOUT */}
+      {/* CART AND CHECKOUT */}
       {checkout && (
         <div
           className="drawer-backdrop"
@@ -683,7 +687,6 @@ export default function App() {
             <div className="drawer-head">
               <div>
                 <span className="eyebrow">READY WHEN YOU ARE</span>
-
                 <h2>
                   Your cart <span>({cartCount})</span>
                 </h2>
@@ -697,9 +700,7 @@ export default function App() {
             {cart.length === 0 ? (
               <div className="empty-panel">
                 <span>🛍️</span>
-
                 <h3>Your cart is empty</h3>
-
                 <p>Add something tasty from the menu.</p>
 
                 <button
@@ -714,30 +715,34 @@ export default function App() {
               </div>
             ) : (
               <>
-                {/* CART ITEMS */}
                 <div className="cart-items">
                   {cart.map((item) => (
                     <div className="cart-item" key={item.id}>
                       <img
                         className="cart-emoji"
-                        src={item.image || DEFAULT_IMAGE}
+                        src={getImageUrl(item.image)}
                         alt={item.name}
                         onError={handleImageError}
                       />
 
                       <div className="cart-item-info">
                         <b>{item.name}</b>
-
                         <small>{money(item.price)} each</small>
 
                         <div className="qty">
-                          <button onClick={() => changeQty(item.id, -1)}>
+                          <button
+                            type="button"
+                            onClick={() => changeQty(item.id, -1)}
+                          >
                             <Minus size={13} />
                           </button>
 
                           <b>{item.quantity}</b>
 
-                          <button onClick={() => changeQty(item.id, 1)}>
+                          <button
+                            type="button"
+                            onClick={() => changeQty(item.id, 1)}
+                          >
                             <Plus size={13} />
                           </button>
                         </div>
@@ -760,7 +765,6 @@ export default function App() {
                   Continue to checkout <span>→</span>
                 </button>
 
-                {/* CUSTOMER DETAILS */}
                 {checkout === "form" && (
                   <form className="checkout-form" onSubmit={placeOrder}>
                     <h3>Delivery details</h3>
