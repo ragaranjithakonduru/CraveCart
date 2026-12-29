@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const API = "https://cravecart-whix.onrender.com";
+const API = "https://cravecart-whix.onrender.com/api";
 
 const FRONTEND_URL = window.location.origin;
 
